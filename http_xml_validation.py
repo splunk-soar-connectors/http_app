@@ -13,7 +13,6 @@
 # limitations under the License.
 import re
 
-
 UNSAFE_XML_DECLARATION = re.compile(r"<!\s*(?:doctype|entity)\b", re.IGNORECASE)
 
 
