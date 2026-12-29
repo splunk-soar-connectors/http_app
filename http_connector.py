@@ -34,7 +34,7 @@ import xmltodict
 from bs4 import BeautifulSoup, UnicodeDammit
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
-from phantom.vault import Vault as Vault
+from phantom.vault import Vault
 from requests.auth import HTTPBasicAuth
 
 from http_consts import *
