@@ -28,7 +28,12 @@ class RejectUnsafeXmlDeclarationsTest(unittest.TestCase):
                 reject_unsafe_xml_declarations(xml.encode(encoding).decode(encoding))
 
     def test_rejects_declaration_variants(self):
-        declarations = ("<!doctype r>", "<!DoCtYpE r>", "<!ENTITY a 'value'>", "<! entity a 'value'>")
+        declarations = (
+            "<!doctype r>",
+            "<!DoCtYpE r>",
+            "<!ENTITY a 'value'>",
+            "<! entity a 'value'>",
+        )
         for declaration in declarations:
             with self.subTest(declaration=declaration), self.assertRaises(ValueError):
                 reject_unsafe_xml_declarations(f"{declaration}<r/>")

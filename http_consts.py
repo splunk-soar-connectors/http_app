@@ -15,11 +15,15 @@
 
 HTTP_VALIDATE_INTEGER_MSG = "Please provide a valid integer value in the {key} parameter"
 HTTP_ERR_CODE_MSG = "Error code unavailable"
-HTTP_ERR_MSG = "Unknown error occurred. Please check the asset configuration and|or action parameters"
+HTTP_ERR_MSG = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters"
+)
 TYPE_ERR_MSG = "Error occurred while connecting to the HTTP server. Please check the asset configuration and|or the action parameters"
 HTTP_SERVER_CONNECTION_ERR_MSG = "Error Connecting to file server. Error:{error}"
 HTTP_ERR_FILE_ADD_TO_VAULT = "Error while adding the file to Vault"
-HTTP_FILE_NOT_FOUND_ERR_MSG = "Please verify the file destination and make sure the filename is not included in it"
+HTTP_FILE_NOT_FOUND_ERR_MSG = (
+    "Please verify the file destination and make sure the filename is not included in it"
+)
 HTTP_UNABLE_TO_RETRIEVE_VAULT_ITEM_ERR_MSG = "Unable to retrieve vault item details"
 HTTP_EXCLUDE_FILENAME_ERR_MSG = "Error: Do not include filename in the file destination"
 HTTP_PUT_FILE_ERR_MSG = "Error putting file. {error}"
@@ -35,7 +39,9 @@ HTTP_JSON_FILE_DEST = "file_destination"
 HTTP_JSON_FILE_NAME = "file_name"
 UNKNOWN_ERR_MSG = "UNKNOWN ERR MSG"
 UNKNOWN_ERR_CODE_MSG = "UNKNOWN ERR CODE MSG"
-HTTP_ERR_FILENAME_NOT_IN_VAULT = "Could not find file with specified filename in vault, please provide a valid filename"
+HTTP_ERR_FILENAME_NOT_IN_VAULT = (
+    "Could not find file with specified filename in vault, please provide a valid filename"
+)
 DEFAULT_REQUEST_TIMEOUT = 30  # in seconds
 HTTP_STATE_IS_ENCRYPTED = "is_encrypted"
 

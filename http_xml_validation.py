@@ -20,5 +20,7 @@ UNSAFE_XML_DECLARATION = re.compile(r"<!\s*(?:doctype|entity)\b", re.IGNORECASE)
 def reject_unsafe_xml_declarations(xml_text: str) -> str:
     """Reject DTD and entity declarations after the response charset is decoded."""
     if UNSAFE_XML_DECLARATION.search(xml_text):
-        raise ValueError("XML responses containing document type or entity declarations are not allowed")
+        raise ValueError(
+            "XML responses containing document type or entity declarations are not allowed"
+        )
     return xml_text

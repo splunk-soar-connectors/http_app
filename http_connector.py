@@ -48,7 +48,13 @@ class RetVal(tuple):
 
 class HttpConnector(BaseConnector):
     MAX_XML_RESPONSE_BYTES = 5 * 1024 * 1024
-    SENSITIVE_RESPONSE_HEADERS = {"authorization", "cookie", "proxy-authenticate", "set-cookie", "set-cookie2"}
+    SENSITIVE_RESPONSE_HEADERS = {
+        "authorization",
+        "cookie",
+        "proxy-authenticate",
+        "set-cookie",
+        "set-cookie2",
+    }
     MAGIC_FORMATS = [
         (re.compile("^PE.* Windows"), ["pe file"], ".exe"),
         (re.compile("^MS-DOS executable"), ["pe file"], ".exe"),
@@ -87,8 +93,15 @@ class HttpConnector(BaseConnector):
     @classmethod
     def _get_url_address_error(cls, url):
         parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
-            return f'Failed to parse URL ({url}). Should look like "http(s)://location/optional_path"'
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+        ):
+            return (
+                f'Failed to parse URL ({url}). Should look like "http(s)://location/optional_path"'
+            )
 
         if requests.utils.select_proxy(url, requests.utils.get_environ_proxies(url)):
             return cls._get_proxied_url_error(url)
@@ -104,7 +117,9 @@ class HttpConnector(BaseConnector):
             if (
                 address.is_loopback
                 or address.is_unspecified
-                or (mapped_address and (mapped_address.is_loopback or mapped_address.is_unspecified))
+                or (
+                    mapped_address and (mapped_address.is_loopback or mapped_address.is_unspecified)
+                )
             ):
                 return "Accessing loopback or unspecified addresses is not allowed"
 
@@ -116,18 +131,33 @@ class HttpConnector(BaseConnector):
     @staticmethod
     def _get_proxied_url_error(url):
         parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
-            return f'Failed to parse URL ({url}). Should look like "http(s)://location/optional_path"'
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+        ):
+            return (
+                f'Failed to parse URL ({url}). Should look like "http(s)://location/optional_path"'
+            )
 
         hostname = parsed.hostname.rstrip(".").casefold()
-        if hostname == "localhost" or hostname.endswith(".localhost") or hostname == "localhost.localdomain":
+        if (
+            hostname == "localhost"
+            or hostname.endswith(".localhost")
+            or hostname == "localhost.localdomain"
+        ):
             return "Accessing loopback or unspecified addresses is not allowed"
         try:
             address = ipaddress.ip_address(hostname.split("%", 1)[0])
         except ValueError:
             return None
         mapped_address = getattr(address, "ipv4_mapped", None)
-        if address.is_loopback or address.is_unspecified or (mapped_address and (mapped_address.is_loopback or mapped_address.is_unspecified)):
+        if (
+            address.is_loopback
+            or address.is_unspecified
+            or (mapped_address and (mapped_address.is_loopback or mapped_address.is_unspecified))
+        ):
             return "Accessing loopback or unspecified addresses is not allowed"
         return None
 
@@ -251,7 +281,9 @@ class HttpConnector(BaseConnector):
     def finalize(self):
         try:
             if self._access_token:
-                self._state[HTTP_JSON_ACCESS_TOKEN] = self.encrypt_state(self._access_token, "access")
+                self._state[HTTP_JSON_ACCESS_TOKEN] = self.encrypt_state(
+                    self._access_token, "access"
+                )
                 self._state[HTTP_STATE_IS_ENCRYPTED] = True
         except Exception as e:
             self.error_print(HTTP_ENCRYPTION_ERR, e)
@@ -266,7 +298,9 @@ class HttpConnector(BaseConnector):
                 return RetVal(phantom.APP_SUCCESS, "Response includes a file")
             return RetVal(phantom.APP_SUCCESS, None)
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
             None,
         )
 
@@ -314,7 +348,9 @@ class HttpConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         message_template = "Error from server. Status Code: {0} Data from server: {1}"
-        message = message_template.format(response.status_code, response.text.replace("{", "{{").replace("}", "}}"))
+        message = message_template.format(
+            response.status_code, response.text.replace("{", "{{").replace("}", "}}")
+        )
 
         error_field_name = "error"
         message_field_name = "message"
@@ -373,7 +409,9 @@ class HttpConnector(BaseConnector):
             return self._process_empty_reponse(r, action_result)
         if "xml" in r.headers.get("Content-Type", ""):
             return self._process_xml_response(r, action_result)
-        if "json" in r.headers.get("Content-Type", "") or "javascript" in r.headers.get("Content-Type", ""):
+        if "json" in r.headers.get("Content-Type", "") or "javascript" in r.headers.get(
+            "Content-Type", ""
+        ):
             return self._process_json_response(r, action_result)
         if "html" in r.headers.get("Content-Type", ""):
             return self._process_html_response(r, action_result)
@@ -395,7 +433,9 @@ class HttpConnector(BaseConnector):
             try:
                 if int(content_length) > self.MAX_XML_RESPONSE_BYTES:
                     response.close()
-                    return action_result.set_status(phantom.APP_ERROR, "XML response exceeds the 5 MiB processing limit")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "XML response exceeds the 5 MiB processing limit"
+                    )
             except ValueError:
                 pass
 
@@ -404,7 +444,9 @@ class HttpConnector(BaseConnector):
             content.extend(chunk)
             if len(content) > self.MAX_XML_RESPONSE_BYTES:
                 response.close()
-                return action_result.set_status(phantom.APP_ERROR, "XML response exceeds the 5 MiB processing limit")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "XML response exceeds the 5 MiB processing limit"
+                )
 
         response._content = bytes(content)
         response._content_consumed = True
@@ -414,7 +456,11 @@ class HttpConnector(BaseConnector):
     def _safe_response_headers(cls, headers, expose_sensitive_response_headers=False):
         if expose_sensitive_response_headers:
             return dict(headers)
-        return {name: value for name, value in headers.items() if name.casefold() not in cls.SENSITIVE_RESPONSE_HEADERS}
+        return {
+            name: value
+            for name, value in headers.items()
+            if name.casefold() not in cls.SENSITIVE_RESPONSE_HEADERS
+        }
 
     def _make_http_call(
         self,
@@ -451,7 +497,9 @@ class HttpConnector(BaseConnector):
                 if self._token and self._token_name not in headers:
                     headers[self._token_name] = self._token
             else:
-                return action_result.set_status(phantom.APP_ERROR, "No authentication method set"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "No authentication method set"
+                ), None
 
         if file_action:
             url = endpoint
@@ -464,7 +512,9 @@ class HttpConnector(BaseConnector):
                 url=url,
                 auth=auth,
                 params=params,
-                data=UnicodeDammit(data).unicode_markup.encode("utf-8") if isinstance(data, str) else data,
+                data=UnicodeDammit(data).unicode_markup.encode("utf-8")
+                if isinstance(data, str)
+                else data,
                 verify=verify,
                 headers=headers,
                 files=files,
@@ -505,7 +555,9 @@ class HttpConnector(BaseConnector):
         if self.get_action_identifier() == "http_head" and r.status_code == 200:
             resp_data = {"method": method.upper(), "location": url}
             try:
-                resp_data["response_headers"] = self._safe_response_headers(r.headers, expose_sensitive_response_headers)
+                resp_data["response_headers"] = self._safe_response_headers(
+                    r.headers, expose_sensitive_response_headers
+                )
             except Exception:
                 pass
             action_result.add_data(resp_data)
@@ -531,7 +583,9 @@ class HttpConnector(BaseConnector):
             "response_body": response_body,
         }
         try:
-            resp_data["response_headers"] = self._safe_response_headers(r.headers, expose_sensitive_response_headers)
+            resp_data["response_headers"] = self._safe_response_headers(
+                r.headers, expose_sensitive_response_headers
+            )
         except Exception:
             pass
         action_result.add_data(resp_data)
@@ -618,8 +672,12 @@ class HttpConnector(BaseConnector):
         test_path = self._test_path
 
         if test_path:
-            self.save_progress(f"Querying base url, {self._base_url}{self._test_path}, to test credentials")
-            ret_val, _ = self._make_http_call(action_result, test_path, method=self._test_http_method)
+            self.save_progress(
+                f"Querying base url, {self._base_url}{self._test_path}, to test credentials"
+            )
+            ret_val, _ = self._make_http_call(
+                action_result, test_path, method=self._test_http_method
+            )
         else:
             self.save_progress(f"Querying base url, {self._base_url}, to test credentials")
             ret_val, _ = self._make_http_call(action_result, method=self._test_http_method)
@@ -657,7 +715,8 @@ class HttpConnector(BaseConnector):
             headers=headers,
             verify=param.get("verify_certificate", self._verify),
             data=body,
-            expose_sensitive_response_headers=param.get("expose_sensitive_response_headers") is True,
+            expose_sensitive_response_headers=param.get("expose_sensitive_response_headers")
+            is True,
         )
         return ret_val
 
@@ -703,7 +762,9 @@ class HttpConnector(BaseConnector):
             )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err))
+            return action_result.set_status(
+                phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -724,7 +785,9 @@ class HttpConnector(BaseConnector):
 
         # fetching phantom vault details
         try:
-            success, message, vault_meta_info = ph_rules.vault_info(vault_id=param[HTTP_JSON_VAULT_ID])
+            success, message, vault_meta_info = ph_rules.vault_info(
+                vault_id=param[HTTP_JSON_VAULT_ID]
+            )
             if not success or not vault_meta_info:
                 error_msg = f" Error Details: {unquote_plus(message)}" if message else ""
                 return action_result.set_status(
@@ -757,7 +820,9 @@ class HttpConnector(BaseConnector):
             f = open(vault_path, "rb")
             files = {"file": f}
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, self._get_error_message_from_exception(e))
+            return action_result.set_status(
+                phantom.APP_ERROR, self._get_error_message_from_exception(e)
+            )
 
         # phantom vault file name
         dest_file_name = vault_meta_info[0].get("name")
@@ -804,7 +869,9 @@ class HttpConnector(BaseConnector):
             )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err))
+            return action_result.set_status(
+                phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
+            )
         finally:
             f.close()
 
@@ -869,7 +936,9 @@ class HttpConnector(BaseConnector):
                 curr_data["file_type"] = ",".join(contains)
             action_result.add_data(curr_data)
             action_result.update_summary(curr_data)
-            action_result.set_status(phantom.APP_SUCCESS, "File successfully retrieved and added to vault")
+            action_result.set_status(
+                phantom.APP_SUCCESS, "File successfully retrieved and added to vault"
+            )
         else:
             action_result.set_status(phantom.APP_ERROR, phantom.APP_ERR_FILE_ADD_TO_VAULT)
             action_result.append_to_message(vault_ret_message)

@@ -56,7 +56,9 @@ def load_connector():
         if name.startswith("phantom."):
             setattr(phantom, name.removeprefix("phantom."), module)
 
-    spec = importlib.util.spec_from_file_location("http_connector_proxy_test", Path(__file__).resolve().parents[1] / "http_connector.py")
+    spec = importlib.util.spec_from_file_location(
+        "http_connector_proxy_test", Path(__file__).resolve().parents[1] / "http_connector.py"
+    )
     module = importlib.util.module_from_spec(spec)
     with mock.patch.dict(sys.modules, stubs):
         spec.loader.exec_module(module)
@@ -145,19 +147,30 @@ class ProxyRoutingTest(unittest.TestCase):
             status, _ = self.connector._make_http_call(ActionResult(), endpoint="/redirect")
 
         self.assertEqual(status, 0)
-        self.assertEqual(ProxyHandler.requests_seen, ["http://first.invalid/redirect", "http://second.invalid/final"])
+        self.assertEqual(
+            ProxyHandler.requests_seen,
+            ["http://first.invalid/redirect", "http://second.invalid/final"],
+        )
 
     def test_redirect_is_not_checked_as_an_initial_destination(self):
         with mock.patch.dict(os.environ, {"HTTP_PROXY": self.proxy_url}, clear=True):
             self.assertIsNone(self.connector._get_url_address_error("http://first.invalid"))
             status, _ = self.connector._make_http_call(ActionResult(), endpoint="/loopback")
         self.assertEqual(status, 0)
-        self.assertEqual(ProxyHandler.requests_seen, ["http://first.invalid/loopback", "http://127.0.0.1/final"])
+        self.assertEqual(
+            ProxyHandler.requests_seen, ["http://first.invalid/loopback", "http://127.0.0.1/final"]
+        )
 
     def test_no_proxy_keeps_direct_initial_destination_validation(self):
         with (
-            mock.patch.dict(os.environ, {"HTTP_PROXY": self.proxy_url, "NO_PROXY": "first.invalid"}, clear=True),
-            mock.patch.object(connector_module.socket, "getaddrinfo", side_effect=socket.gaierror("DNS unavailable")) as lookup,
+            mock.patch.dict(
+                os.environ, {"HTTP_PROXY": self.proxy_url, "NO_PROXY": "first.invalid"}, clear=True
+            ),
+            mock.patch.object(
+                connector_module.socket,
+                "getaddrinfo",
+                side_effect=socket.gaierror("DNS unavailable"),
+            ) as lookup,
         ):
             error = self.connector._get_url_address_error("http://first.invalid")
         self.assertIn("Unable to resolve URL host first.invalid", error)
@@ -174,7 +187,11 @@ class ProxyRoutingTest(unittest.TestCase):
         self.connector._base_url = "https://first.invalid"
         with (
             mock.patch.dict(os.environ, {"HTTPS_PROXY": self.proxy_url}, clear=True),
-            mock.patch.object(connector_module.socket, "getaddrinfo", side_effect=socket.gaierror("DNS unavailable")) as lookup,
+            mock.patch.object(
+                connector_module.socket,
+                "getaddrinfo",
+                side_effect=socket.gaierror("DNS unavailable"),
+            ) as lookup,
             mock.patch.object(requests.sessions.Session, "send", return_value=response) as send,
         ):
             self.assertIsNone(self.connector._get_url_address_error("https://first.invalid"))
