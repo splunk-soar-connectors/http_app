@@ -37,7 +37,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 from requests.auth import HTTPBasicAuth
 
-from http_consts import *
+import http_consts as consts
 from http_xml_validation import reject_unsafe_xml_declarations
 
 
@@ -87,7 +87,7 @@ class HttpConnector(BaseConnector):
         :param encrypt_var: Variable needs to be encrypted
         :return: encrypted variable
         """
-        self.debug_print(HTTP_ENCRYPT_TOKEN.format(token_name))  # nosemgrep
+        self.debug_print(consts.HTTP_ENCRYPT_TOKEN.format(token_name))  # nosemgrep
         return encryption_helper.encrypt(encrypt_var, self.get_asset_id())
 
     @classmethod
@@ -166,7 +166,7 @@ class HttpConnector(BaseConnector):
         :param decrypt_var: Variable needs to be decrypted
         :return: decrypted variable
         """
-        self.debug_print(HTTP_DECRYPT_TOKEN.format(token_name))  # nosemgrep
+        self.debug_print(consts.HTTP_DECRYPT_TOKEN.format(token_name))  # nosemgrep
         return encryption_helper.decrypt(decrypt_var, self.get_asset_id())
 
     def _get_error_message_from_exception(self, e):
@@ -174,15 +174,15 @@ class HttpConnector(BaseConnector):
         :param e: Exception object
         :return: error message
         """
-        error_msg = HTTP_ERR_MSG
-        error_code = HTTP_ERR_CODE_MSG
+        error_msg = consts.HTTP_ERR_MSG
+        error_code = consts.HTTP_ERR_CODE_MSG
         try:
             if hasattr(e, "args"):
                 if len(e.args) > 1:
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = HTTP_ERR_CODE_MSG
+                    error_code = consts.HTTP_ERR_CODE_MSG
                     error_msg = e.args[0]
         except Exception as ex:
             self.error_print("Exception occurred.", ex)
@@ -198,13 +198,13 @@ class HttpConnector(BaseConnector):
         """
         try:
             if not float(parameter).is_integer():
-                self.set_status(phantom.APP_ERROR, HTTP_VALIDATE_INTEGER_MSG.format(key=key))
+                self.set_status(phantom.APP_ERROR, consts.HTTP_VALIDATE_INTEGER_MSG.format(key=key))
                 return None
             parameter = int(parameter)
 
         except Exception as ex:
             self.error_print("Exception occurred.", ex)
-            self.set_status(phantom.APP_ERROR, HTTP_VALIDATE_INTEGER_MSG.format(key=key))
+            self.set_status(phantom.APP_ERROR, consts.HTTP_VALIDATE_INTEGER_MSG.format(key=key))
             return None
 
         if parameter < 0:
@@ -243,7 +243,7 @@ class HttpConnector(BaseConnector):
             self._oauth_token_url = self._oauth_token_url.strip("/")
         self._client_id = config.get("client_id")
         self._client_secret = config.get("client_secret")
-        self._access_token = self._state.get(HTTP_JSON_ACCESS_TOKEN)
+        self._access_token = self._state.get(consts.HTTP_JSON_ACCESS_TOKEN)
         self._verify = config.get("verify_server_cert", True)
 
         if "test_path" in config:
@@ -268,26 +268,26 @@ class HttpConnector(BaseConnector):
         if address_error:
             return self.set_status(phantom.APP_ERROR, address_error)
 
-        if self._state.get(HTTP_STATE_IS_ENCRYPTED):
+        if self._state.get(consts.HTTP_STATE_IS_ENCRYPTED):
             try:
                 if self._access_token:
                     self._access_token = self.decrypt_state(self._access_token, "access")
             except Exception as e:
-                self.error_print(HTTP_DECRYPTION_ERR, e)
-                return self.set_status(phantom.APP_ERROR, HTTP_DECRYPTION_ERR)
+                self.error_print(consts.HTTP_DECRYPTION_ERR, e)
+                return self.set_status(phantom.APP_ERROR, consts.HTTP_DECRYPTION_ERR)
 
         return phantom.APP_SUCCESS
 
     def finalize(self):
         try:
             if self._access_token:
-                self._state[HTTP_JSON_ACCESS_TOKEN] = self.encrypt_state(
+                self._state[consts.HTTP_JSON_ACCESS_TOKEN] = self.encrypt_state(
                     self._access_token, "access"
                 )
-                self._state[HTTP_STATE_IS_ENCRYPTED] = True
+                self._state[consts.HTTP_STATE_IS_ENCRYPTED] = True
         except Exception as e:
-            self.error_print(HTTP_ENCRYPTION_ERR, e)
-            return self.set_status(phantom.APP_ERROR, HTTP_ENCRYPTION_ERR)
+            self.error_print(consts.HTTP_ENCRYPTION_ERR, e)
+            return self.set_status(phantom.APP_ERROR, consts.HTTP_ENCRYPTION_ERR)
 
         self.save_state(self._state)
         return phantom.APP_SUCCESS
@@ -641,7 +641,7 @@ class HttpConnector(BaseConnector):
             self._oauth_token_url,
             auth=HTTPBasicAuth(self._client_id, self._client_secret),  # nosemgrep
             data=payload,
-            timeout=DEFAULT_REQUEST_TIMEOUT,
+            timeout=consts.DEFAULT_REQUEST_TIMEOUT,
         )
         if response.status_code not in [200, 201]:
             action_result.set_status(
@@ -651,7 +651,7 @@ class HttpConnector(BaseConnector):
             return None
 
         try:
-            self._access_token = json.loads(response.text).get(HTTP_JSON_ACCESS_TOKEN)
+            self._access_token = json.loads(response.text).get(consts.HTTP_JSON_ACCESS_TOKEN)
         except Exception:
             action_result.set_status(
                 phantom.APP_ERROR,
@@ -663,7 +663,7 @@ class HttpConnector(BaseConnector):
             action_result.set_status(phantom.APP_ERROR, "Access token not found in response body")
             return None
 
-        self._state[HTTP_JSON_ACCESS_TOKEN] = self._access_token
+        self._state[consts.HTTP_JSON_ACCESS_TOKEN] = self._access_token
         return self._access_token
 
     def _handle_test_connectivity(self, param):
@@ -724,10 +724,10 @@ class HttpConnector(BaseConnector):
         action_result = ActionResult(dict(param))
         self.add_action_result(action_result)
 
-        file_path = param[HTTP_JSON_FILE_PATH]
+        file_path = param[consts.HTTP_JSON_FILE_PATH]
         file_path = file_path.strip(" ")
         file_path = file_path.rstrip("/")
-        hostname = param.get(HTTP_JSON_HOSTNAME)
+        hostname = param.get(consts.HTTP_JSON_HOSTNAME)
         if not hostname:
             hostname = self._base_url
             use_default_endpoint = True
@@ -741,17 +741,17 @@ class HttpConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, address_error)
 
         if file_path == "":
-            return action_result.set_status(phantom.APP_ERROR, HTTP_INVALID_PATH_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.HTTP_INVALID_PATH_ERR)
 
         encoded_file_path = quote(file_path)
         endpoint = f"{hostname}/{file_path}"
         validate_endpoint = f"{hostname}/{encoded_file_path}"
 
         if not validators.url(validate_endpoint):
-            return action_result.set_status(phantom.APP_ERROR, HTTP_INVALID_URL_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.HTTP_INVALID_URL_ERR)
         file_name = os.path.basename(unquote_plus(file_path))
         if file_name in {"", ".", ".."}:
-            return action_result.set_status(phantom.APP_ERROR, HTTP_INVALID_PATH_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.HTTP_INVALID_PATH_ERR)
         try:
             ret_val, r = self._make_http_call(
                 action_result,
@@ -763,7 +763,7 @@ class HttpConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
+                phantom.APP_ERROR, consts.HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
             )
 
         if phantom.is_fail(ret_val):
@@ -774,32 +774,32 @@ class HttpConnector(BaseConnector):
         else:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                HTTP_SERVER_CONNECTION_ERR_MSG.format(error=r.status_code),
+                consts.HTTP_SERVER_CONNECTION_ERR_MSG.format(error=r.status_code),
             )
 
     def _handle_put_file(self, param, method):
         action_result = ActionResult(dict(param))
         self.add_action_result(action_result)
 
-        input_filename = param.get(HTTP_JSON_FILE_NAME, "")
+        input_filename = param.get(consts.HTTP_JSON_FILE_NAME, "")
 
         # fetching phantom vault details
         try:
             success, message, vault_meta_info = ph_rules.vault_info(
-                vault_id=param[HTTP_JSON_VAULT_ID]
+                vault_id=param[consts.HTTP_JSON_VAULT_ID]
             )
             if not success or not vault_meta_info:
                 error_msg = f" Error Details: {unquote_plus(message)}" if message else ""
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    f"{HTTP_UNABLE_TO_RETRIEVE_VAULT_ITEM_ERR_MSG}.{error_msg}",
+                    f"{consts.HTTP_UNABLE_TO_RETRIEVE_VAULT_ITEM_ERR_MSG}.{error_msg}",
                 )
             vault_meta_info = list(vault_meta_info)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{HTTP_UNABLE_TO_RETRIEVE_VAULT_ITEM_ERR_MSG}. {err}",
+                f"{consts.HTTP_UNABLE_TO_RETRIEVE_VAULT_ITEM_ERR_MSG}. {err}",
             )
 
         file_is_present = False
@@ -810,7 +810,9 @@ class HttpConnector(BaseConnector):
                     file_is_present = True
                     break
             if not file_is_present:
-                return action_result.set_status(phantom.APP_ERROR, HTTP_ERR_FILENAME_NOT_IN_VAULT)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.HTTP_ERR_FILENAME_NOT_IN_VAULT
+                )
             else:
                 vault_meta_info[0]["name"] = input_filename
 
@@ -826,8 +828,8 @@ class HttpConnector(BaseConnector):
 
         # phantom vault file name
         dest_file_name = vault_meta_info[0].get("name")
-        file_dest = param[HTTP_JSON_FILE_DEST]
-        endpoint = param.get(HTTP_JSON_HOST)
+        file_dest = param[consts.HTTP_JSON_FILE_DEST]
+        endpoint = param.get(consts.HTTP_JSON_HOST)
         if not endpoint:
             endpoint = self._base_url
             use_default_endpoint = True
@@ -847,13 +849,13 @@ class HttpConnector(BaseConnector):
 
         # Returning an error if the filename is included in the file_destination path
         if dest_file_name in file_dest:
-            return action_result.set_status(phantom.APP_ERROR, HTTP_EXCLUDE_FILENAME_ERR_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.HTTP_EXCLUDE_FILENAME_ERR_MSG)
 
         destination_path = f"{endpoint}/{file_dest}/{dest_file_name}"
         validate_destination_path = f"{endpoint}/{file_dest}/{validate_dest_file_name}"
 
         if not validators.url(validate_destination_path):
-            return action_result.set_status(phantom.APP_ERROR, HTTP_INVALID_URL_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.HTTP_INVALID_URL_ERR)
 
         params = {"file_path": file_dest}
 
@@ -870,7 +872,7 @@ class HttpConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
+                phantom.APP_ERROR, consts.HTTP_SERVER_CONNECTION_ERR_MSG.format(error=err)
             )
         finally:
             f.close()
@@ -884,7 +886,7 @@ class HttpConnector(BaseConnector):
         else:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                HTTP_SERVER_CONNECTION_ERR_MSG.format(error=response.status_code),
+                consts.HTTP_SERVER_CONNECTION_ERR_MSG.format(error=response.status_code),
             )
 
     def _save_file_to_vault(self, action_result, response, file_name):
@@ -1039,7 +1041,7 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
             data = {
                 "username": args.username,
@@ -1057,7 +1059,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
 
