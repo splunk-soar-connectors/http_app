@@ -1,7 +1,7 @@
 # HTTP
 
 Publisher: Splunk <br>
-Connector Version: 4.0.3 <br>
+Connector Version: 4.0.4 <br>
 Product Vendor: Generic <br>
 Product Name: HTTP <br>
 Minimum Product Version: 7.0.0
