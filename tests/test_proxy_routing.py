@@ -143,23 +143,24 @@ class ProxyRoutingTest(unittest.TestCase):
             mock.patch.dict(os.environ, {"HTTP_PROXY": self.proxy_url}, clear=True),
             mock.patch.object(connector_module.socket, "getaddrinfo", side_effect=restricted_dns),
         ):
-            self.assertIsNone(self.connector._get_url_address_error("http://first.invalid"))
+            assert self.connector._get_url_address_error("http://first.invalid") is None
             status, _ = self.connector._make_http_call(ActionResult(), endpoint="/redirect")
 
-        self.assertEqual(status, 0)
-        self.assertEqual(
-            ProxyHandler.requests_seen,
-            ["http://first.invalid/redirect", "http://second.invalid/final"],
-        )
+        assert status == 0
+        assert ProxyHandler.requests_seen == [
+            "http://first.invalid/redirect",
+            "http://second.invalid/final",
+        ]
 
     def test_redirect_is_not_checked_as_an_initial_destination(self):
         with mock.patch.dict(os.environ, {"HTTP_PROXY": self.proxy_url}, clear=True):
-            self.assertIsNone(self.connector._get_url_address_error("http://first.invalid"))
+            assert self.connector._get_url_address_error("http://first.invalid") is None
             status, _ = self.connector._make_http_call(ActionResult(), endpoint="/loopback")
-        self.assertEqual(status, 0)
-        self.assertEqual(
-            ProxyHandler.requests_seen, ["http://first.invalid/loopback", "http://127.0.0.1/final"]
-        )
+        assert status == 0
+        assert ProxyHandler.requests_seen == [
+            "http://first.invalid/loopback",
+            "http://127.0.0.1/final",
+        ]
 
     def test_no_proxy_keeps_direct_initial_destination_validation(self):
         with (
@@ -173,12 +174,12 @@ class ProxyRoutingTest(unittest.TestCase):
             ) as lookup,
         ):
             error = self.connector._get_url_address_error("http://first.invalid")
-        self.assertIn("Unable to resolve URL host first.invalid", error)
+        assert "Unable to resolve URL host first.invalid" in error
         lookup.assert_called_once()
 
     def test_initial_loopback_target_is_rejected(self):
         with mock.patch.dict(os.environ, {"HTTP_PROXY": self.proxy_url}, clear=True):
-            self.assertIn("loopback", self.connector._get_url_address_error("http://127.0.0.1"))
+            assert "loopback" in self.connector._get_url_address_error("http://127.0.0.1")
 
     def test_https_proxy_reaches_requests_environment_handling(self):
         response = requests.Response()
@@ -194,10 +195,10 @@ class ProxyRoutingTest(unittest.TestCase):
             ) as lookup,
             mock.patch.object(requests.sessions.Session, "send", return_value=response) as send,
         ):
-            self.assertIsNone(self.connector._get_url_address_error("https://first.invalid"))
+            assert self.connector._get_url_address_error("https://first.invalid") is None
             status, _ = self.connector._make_http_call(ActionResult(), endpoint="/data")
-        self.assertEqual(status, 0)
-        self.assertEqual(send.call_args.kwargs["proxies"]["https"], self.proxy_url)
+        assert status == 0
+        assert send.call_args.kwargs["proxies"]["https"] == self.proxy_url
         lookup.assert_not_called()
 
 

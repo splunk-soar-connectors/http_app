@@ -19,7 +19,7 @@ from http_xml_validation import reject_unsafe_xml_declarations
 class RejectUnsafeXmlDeclarationsTest(unittest.TestCase):
     def test_accepts_plain_xml(self):
         xml = "<?xml version='1.0'?><response><status>ok</status></response>"
-        self.assertEqual(reject_unsafe_xml_declarations(xml), xml)
+        assert reject_unsafe_xml_declarations(xml) == xml
 
     def test_rejects_after_charset_decoding(self):
         xml = "<?xml version='1.0'?><!DOCTYPE r [<!ENTITY a 'value'>]><r attr='&a;'/>"
